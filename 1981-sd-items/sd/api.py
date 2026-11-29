@@ -111,6 +111,8 @@ def list_items(
     db: Session = Depends(get_session),
 ):
     stmt = select(SdItem).where(SdItem.deleted_at.is_(None))
+    # 租户隔离：只返回本 org 的条目
+    stmt = stmt.where(SdItem.org_id == c["org_id"])
     # 会员只看自己企业的条目
     if c["company"] and not (c["roles"] - {"member_frontend"}):
         stmt = stmt.where(SdItem.publisher_company_id == c["company"])

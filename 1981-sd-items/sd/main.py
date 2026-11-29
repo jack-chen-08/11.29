@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .api import router
@@ -24,6 +25,24 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def _on_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """请求体校验失败统一成 422 结构体。
+
+    默认处理器会把原始 input 原样塞进响应，遇到 NaN / Infinity 时 JSONResponse
+    序列化失败，反而变成 500 —— 这里只回 field / code / message 三个字段。
+    """
+    errs = []
+    for e in exc.errors():
+        loc = [str(x) for x in e.get("loc", ()) if x != "body"]
+        errs.append({
+            "field": ".".join(loc) or "body",
+            "code": e.get("type", "invalid"),
+            "message": e.get("msg", ""),
+        })
+    return JSONResponse(status_code=422, content={"code": "validation_error", "errors": errs})
 
 
 @app.exception_handler(InvalidTransition)

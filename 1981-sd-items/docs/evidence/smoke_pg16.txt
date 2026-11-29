@@ -1,0 +1,24 @@
+$ curl -sI http://127.0.0.1:8056/healthz
+HTTP/1.1 200 OK
+date: Sun, 29 Nov 2026 17:42:06 GMT
+server: uvicorn
+content-length: 15
+content-type: application/json
+
+{"status":"ok"}
+$ curl -s http://127.0.0.1:8056/openapi.json | 路径清单
+POST /api/sd/items
+GET /api/sd/items
+POST /api/sd/items/member
+GET /api/sd/items/{item_id}
+PATCH /api/sd/items/{item_id}
+DELETE /api/sd/items/{item_id}
+POST /api/sd/items/{item_id}/close
+POST /api/sd/items/{item_id}/connecting
+POST /api/sd/items/{item_id}/deal
+POST /api/sd/items/{item_id}/expire
+POST /api/sd/items/{item_id}/publish
+POST /api/sd/items/{item_id}/reject
+POST /api/sd/items/{item_id}/submit
+POST /api/sd/items/{item_id}/withdraw
+GET /healthz

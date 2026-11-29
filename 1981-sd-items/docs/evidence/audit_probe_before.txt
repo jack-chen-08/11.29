@@ -1,0 +1,67 @@
+# 修复前：1981 交付 v1 代码
+# 命令：python3 tools/acceptance_probe.py http://127.0.0.1:8056
+
+用例                                             结果
+AC1 draft→submit 合法                            PASS  
+AC1 draft→withdraw 应 409                       PASS  
+AC1 draft→reject 应 409                         PASS  
+AC1 draft→publish 应 409                        PASS  
+AC1 draft→connecting 应 409                     PASS  
+AC1 draft→deal 应 409                           PASS  
+AC1 draft→close 应 409                          PASS  
+AC1 draft→expire 应 409                         PASS  
+AC1 pending_review→submit 应 409                PASS  
+AC1 pending_review→withdraw 合法                 PASS  
+AC1 pending_review→reject 合法                   PASS  
+AC1 pending_review→publish 合法                  PASS  
+AC1 pending_review→connecting 应 409            PASS  
+AC1 pending_review→deal 应 409                  PASS  
+AC1 pending_review→close 应 409                 PASS  
+AC1 pending_review→expire 应 409                PASS  
+AC1 published→submit 应 409                     PASS  
+AC1 published→withdraw 应 409                   PASS  
+AC1 published→reject 应 409                     PASS  
+AC1 published→publish 应 409                    PASS  
+AC1 published→connecting 合法                    PASS  
+AC1 published→deal 应 409                       PASS  
+AC1 published→close 合法                         PASS  
+AC1 published→expire 合法                        PASS  
+AC1 connecting→submit 应 409                    PASS  
+AC1 connecting→withdraw 应 409                  PASS  
+AC1 connecting→reject 应 409                    PASS  
+AC1 connecting→publish 应 409                   PASS  
+AC1 connecting→connecting 应 409                PASS  
+AC1 connecting→deal 合法                         PASS  
+AC1 connecting→close 合法                        PASS  
+AC1 connecting→expire 应 409                    PASS  
+AC1 deal→submit 应 409                          PASS  
+AC1 deal→withdraw 应 409                        PASS  
+AC1 deal→reject 应 409                          PASS  
+AC1 deal→publish 应 409                         PASS  
+AC1 deal→connecting 应 409                      PASS  
+AC1 deal→deal 应 409                            PASS  
+AC1 deal→close 应 409                           PASS  
+AC1 deal→expire 应 409                          PASS  
+AC1 closed→submit 应 409                        PASS  
+AC1 closed→withdraw 应 409                      PASS  
+AC1 closed→reject 应 409                        PASS  
+AC1 closed→publish 应 409                       PASS  
+AC1 closed→connecting 应 409                    PASS  
+AC1 closed→deal 应 409                          PASS  
+AC1 closed→close 应 409                         PASS  
+AC1 closed→expire 应 409                        PASS  
+AC2 close 无原因 422                              PASS  
+AC2 close 空原因 422                              PASS  
+AC3 会员直建 201                                   FAIL  status=422 want 201 body={"detail":[{"type":"extra_forbidden","loc":["body","budget_cents"],"msg":"Extra inputs are not permitted","input":10000}
+AC3 会员直建 draft+member                          FAIL  status=422 want 201 body={"detail":[{"type":"extra_forbidden","loc":["body","budget_cents"],"msg":"Extra inputs are not permitted","input":10000}; status=None type=None
+AC4 前台编辑 403                                   PASS  
+AC4 前台新建 403                                   PASS  
+AC4 前台流转 403                                   PASS  
+S1 未知条目 404                                    PASS  
+S2 分页上限 422                                    PASS  
+S3 空 PATCH 422                                 PASS  
+S4 NaN 预算 422                                  FAIL  status=500 want 422 body=Internal Server Error
+S5 org_b 建条目 201                               PASS  
+S6 列表按 org 隔离                                  FAIL  org_a 列表含 org_b 条目 6f1111dc-0962-44f9-8d85-648ab7b5b6d4
+
+合计 61 条，FAIL=4
