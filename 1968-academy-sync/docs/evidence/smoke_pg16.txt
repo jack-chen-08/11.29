@@ -1,0 +1,14 @@
+$ curl -sI http://127.0.0.1:8057/healthz
+HTTP/1.1 200 OK
+date: Sun, 29 Nov 2026 17:50:44 GMT
+server: uvicorn
+content-length: 15
+content-type: application/json
+
+{"status":"ok"}
+$ curl -s http://127.0.0.1:8057/openapi.json | 路径清单
+GET /api/academy/crm/state
+GET /api/academy/records/{record_id}
+POST /api/academy/records/{record_id}/complete
+POST /api/academy/records/{record_id}/revoke
+GET /healthz

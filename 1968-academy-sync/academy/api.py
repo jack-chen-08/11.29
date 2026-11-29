@@ -2,7 +2,7 @@
 便于联调与验收复现。"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
 
 from . import runtime
@@ -13,16 +13,18 @@ from .sync import LearningProfileSync, SyncError
 router = APIRouter(prefix="/api/academy", tags=["academy-sync"])
 
 
-def _record(db: Session, record_id: str) -> LearningRecord:
+def _record(db: Session, record_id: str, org_id: str = "org_demo") -> LearningRecord:
     rec = db.get(LearningRecord, record_id)
-    if rec is None:
+    # 租户隔离：跨 org 一律按「不存在」处理，避免探测他人记录是否存在
+    if rec is None or rec.org_id != org_id:
         raise HTTPException(status_code=404, detail="学习记录不存在")
     return rec
 
 
 @router.post("/records/{record_id}/complete")
-def complete(record_id: str, db: Session = Depends(get_session)):
-    _record(db, record_id)
+def complete(record_id: str, x_org_id: str = Header(default="org_demo", alias="X-Org-Id"),
+        db: Session = Depends(get_session)):
+    _record(db, record_id, x_org_id)
     try:
         return LearningProfileSync(db, runtime.crm).complete(record_id)
     except SyncError as exc:
@@ -30,8 +32,9 @@ def complete(record_id: str, db: Session = Depends(get_session)):
 
 
 @router.post("/records/{record_id}/revoke")
-def revoke(record_id: str, db: Session = Depends(get_session)):
-    _record(db, record_id)
+def revoke(record_id: str, x_org_id: str = Header(default="org_demo", alias="X-Org-Id"),
+        db: Session = Depends(get_session)):
+    _record(db, record_id, x_org_id)
     try:
         return LearningProfileSync(db, runtime.crm).revoke(record_id)
     except SyncError as exc:
@@ -39,8 +42,9 @@ def revoke(record_id: str, db: Session = Depends(get_session)):
 
 
 @router.get("/records/{record_id}")
-def read(record_id: str, db: Session = Depends(get_session)):
-    rec = _record(db, record_id)
+def read(record_id: str, x_org_id: str = Header(default="org_demo", alias="X-Org-Id"),
+        db: Session = Depends(get_session)):
+    rec = _record(db, record_id, x_org_id)
     return {
         "id": rec.id,
         "status": rec.status,

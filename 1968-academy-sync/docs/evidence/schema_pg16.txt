@@ -1,0 +1,188 @@
+$ \dt
+                List of relations
+ Schema |          Name           | Type  | Owner 
+--------+-------------------------+-------+-------
+ public | academy_course          | table | app
+ public | academy_learning_record | table | app
+ public | academy_member_contact  | table | app
+ public | academy_session         | table | app
+ public | academy_synced_tag_link | table | app
+ public | alembic_version         | table | app
+(6 rows)
+
+$ 列清单（table.column:type:nullable）
+academy_course.id:character varying:NO
+academy_course.org_id:character varying:NO
+academy_course.site_id:character varying:NO
+academy_course.course_no:character varying:NO
+academy_course.name:character varying:NO
+academy_course.track_tags:json:NO
+academy_course.interest_tags:json:NO
+academy_course.created_at:timestamp with time zone:NO
+academy_course.created_by:character varying:YES
+academy_course.updated_at:timestamp with time zone:NO
+academy_course.deleted_at:timestamp with time zone:YES
+academy_learning_record.id:character varying:NO
+academy_learning_record.org_id:character varying:NO
+academy_learning_record.site_id:character varying:NO
+academy_learning_record.session_id:character varying:NO
+academy_learning_record.member_company_id:character varying:NO
+academy_learning_record.contact_id:character varying:NO
+academy_learning_record.status:character varying:NO
+academy_learning_record.checkin_at:timestamp with time zone:YES
+academy_learning_record.completed_at:timestamp with time zone:YES
+academy_learning_record.profile_synced_at:timestamp with time zone:YES
+academy_learning_record.crm_interaction_id:character varying:YES
+academy_learning_record.created_at:timestamp with time zone:NO
+academy_learning_record.created_by:character varying:YES
+academy_learning_record.updated_at:timestamp with time zone:NO
+academy_learning_record.deleted_at:timestamp with time zone:YES
+academy_member_contact.id:character varying:NO
+academy_member_contact.org_id:character varying:NO
+academy_member_contact.site_id:character varying:NO
+academy_member_contact.company_id:character varying:NO
+academy_member_contact.name:character varying:NO
+academy_member_contact.personalization_enabled:boolean:NO
+academy_member_contact.created_at:timestamp with time zone:NO
+academy_member_contact.created_by:character varying:YES
+academy_member_contact.updated_at:timestamp with time zone:NO
+academy_member_contact.deleted_at:timestamp with time zone:YES
+academy_session.id:character varying:NO
+academy_session.org_id:character varying:NO
+academy_session.site_id:character varying:NO
+academy_session.course_id:character varying:NO
+academy_session.period:character varying:NO
+academy_session.checkin_at:timestamp with time zone:YES
+academy_session.created_at:timestamp with time zone:NO
+academy_session.created_by:character varying:YES
+academy_session.updated_at:timestamp with time zone:NO
+academy_session.deleted_at:timestamp with time zone:YES
+academy_synced_tag_link.id:character varying:NO
+academy_synced_tag_link.org_id:character varying:NO
+academy_synced_tag_link.site_id:character varying:NO
+academy_synced_tag_link.crm_tag_link_id:character varying:NO
+academy_synced_tag_link.target_type:character varying:NO
+academy_synced_tag_link.target_id:character varying:NO
+academy_synced_tag_link.tag_code:character varying:NO
+academy_synced_tag_link.tag_kind:character varying:NO
+academy_synced_tag_link.valid_until:date:NO
+academy_synced_tag_link.source_course_nos:json:NO
+academy_synced_tag_link.record_id:character varying:YES
+academy_synced_tag_link.created_at:timestamp with time zone:NO
+academy_synced_tag_link.created_by:character varying:YES
+academy_synced_tag_link.updated_at:timestamp with time zone:NO
+academy_synced_tag_link.deleted_at:timestamp with time zone:YES
+alembic_version.version_num:character varying:NO
+$ 表级索引数
+academy_course|4
+academy_learning_record|7
+academy_member_contact|4
+academy_session|4
+academy_synced_tag_link|7
+alembic_version|1
+pg_aggregate|1
+pg_am|2
+pg_amop|3
+pg_amproc|2
+pg_attrdef|2
+pg_attribute|2
+pg_auth_members|4
+pg_authid|2
+pg_cast|2
+pg_class|3
+pg_collation|2
+pg_constraint|5
+pg_conversion|3
+pg_database|2
+pg_db_role_setting|1
+pg_default_acl|2
+pg_depend|2
+pg_description|1
+pg_enum|3
+pg_event_trigger|2
+pg_extension|2
+pg_foreign_data_wrapper|2
+pg_foreign_server|2
+pg_foreign_table|1
+pg_index|2
+pg_inherits|2
+pg_init_privs|1
+pg_language|2
+pg_largeobject|1
+pg_largeobject_metadata|1
+pg_namespace|2
+pg_opclass|2
+pg_operator|2
+pg_opfamily|2
+pg_parameter_acl|2
+pg_partitioned_table|1
+pg_policy|2
+pg_proc|2
+pg_publication|2
+pg_publication_namespace|2
+pg_publication_rel|3
+pg_range|2
+pg_replication_origin|2
+pg_rewrite|2
+pg_seclabel|1
+pg_sequence|1
+pg_shdepend|2
+pg_shdescription|1
+pg_shseclabel|1
+pg_statistic|1
+pg_statistic_ext|3
+pg_statistic_ext_data|1
+pg_subscription|2
+pg_subscription_rel|1
+pg_tablespace|2
+pg_toast_1213|1
+pg_toast_1247|1
+pg_toast_1255|1
+pg_toast_1260|1
+pg_toast_1262|1
+pg_toast_13396|1
+pg_toast_13401|1
+pg_toast_13406|1
+pg_toast_13411|1
+pg_toast_1417|1
+pg_toast_1418|1
+pg_toast_17766|1
+pg_toast_17812|1
+pg_toast_2328|1
+pg_toast_2396|1
+pg_toast_2600|1
+pg_toast_2604|1
+pg_toast_2606|1
+pg_toast_2609|1
+pg_toast_2612|1
+pg_toast_2615|1
+pg_toast_2618|1
+pg_toast_2619|1
+pg_toast_2620|1
+pg_toast_2964|1
+pg_toast_3079|1
+pg_toast_3118|1
+pg_toast_3256|1
+pg_toast_3350|1
+pg_toast_3381|1
+pg_toast_3394|1
+pg_toast_3429|1
+pg_toast_3456|1
+pg_toast_3466|1
+pg_toast_3592|1
+pg_toast_3596|1
+pg_toast_3600|1
+pg_toast_6000|1
+pg_toast_6100|1
+pg_toast_6106|1
+pg_toast_6243|1
+pg_toast_826|1
+pg_transform|2
+pg_trigger|3
+pg_ts_config|2
+pg_ts_config_map|1
+pg_ts_dict|2
+pg_ts_parser|2
+pg_ts_template|2
+pg_type|2
+pg_user_mapping|2

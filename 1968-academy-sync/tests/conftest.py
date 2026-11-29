@@ -1,28 +1,48 @@
-"""夹具：独立 SQLite + 每例重置 CRM mock。"""
+"""夹具：真实 PostgreSQL 16 + 每例重置 CRM mock；被测 schema 由 Alembic 迁移建出。"""
 from __future__ import annotations
 
 import os
-import uuid
+import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
-DB_PATH = "/tmp/academy_test_%s.db" % uuid.uuid4().hex[:8]
-os.environ["DATABASE_URL"] = "sqlite:///" + DB_PATH
+ROOT = Path(__file__).resolve().parents[1]
+TEST_URL = os.environ.get("TEST_DATABASE_URL", "")
+if not TEST_URL:
+    raise RuntimeError(
+        "TEST_DATABASE_URL 未设置：测试必须在 PostgreSQL 16 上跑，"
+        "例 postgresql+psycopg://app:app@127.0.0.1:5432/app_test"
+    )
+os.environ["DATABASE_URL"] = TEST_URL
+sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 from academy import runtime  # noqa: E402
-from academy.db import SessionLocal, engine, init_db  # noqa: E402
+from academy.db import SessionLocal, engine  # noqa: E402
 from academy.models import AcademySession, Course, LearningRecord, MemberContact, Base  # noqa: E402
 from academy.main import app  # noqa: E402
 
 CHECKIN = datetime(2026, 11, 20, 9, 30, tzinfo=timezone.utc)
 
 
+def _reset_and_migrate() -> None:
+    """downgrade base → upgrade head：被测表只由交付的迁移脚本建出，不走 create_all。"""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", TEST_URL.replace("%", "%%"))
+    command.downgrade(cfg, "base")
+    command.upgrade(cfg, "head")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _schema():
-    init_db()
+    _reset_and_migrate()
 
 
 @pytest.fixture(autouse=True)

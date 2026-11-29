@@ -1,0 +1,30 @@
+# 修复前：1968 交付 v1 代码
+# 前置：alembic upgrade head + python3 tools/seed_demo.py
+# 命令：python3 tools/acceptance_probe.py http://127.0.0.1:8057
+
+用例                                       结果
+基线：种子后无互动无标签                             PASS  
+AC1 complete 返回 200                      PASS  
+AC1 互动记录 1 条                             PASS  
+AC1 标签写入 2 条                             PASS  
+AC1 valid_until=签到日+365                  PASS  
+AC2 共享标签未新增行                             PASS  
+AC2 共享标签 valid_until 被延长                 PASS  
+AC2 课B 新标签落库                             PASS  
+AC2 标签总数 3                               PASS  
+AC2 互动总数 2                               PASS  
+AC3 不产生 tag_link                         PASS  
+AC3 该会员无任何标签                             PASS  
+AC3 互动仍写入                                PASS  
+AC4 revoke 返回 200                        PASS  
+AC4 互动被撤销                                FAIL  未找到 reversed 互动
+AC4 仅本课标签被删（T_INT_1）                     PASS  
+AC4 共享标签保留（T_TRACK_A）                    PASS  
+AC4 共享标签只剩课B 来源                          PASS  
+E1 重复 complete 409                       PASS  
+E2 重复 revoke 409                         FAIL  
+E3 未知记录 404                              PASS  
+E4 记录状态 revoked                          PASS  
+E5 未知记录查询 404                            PASS  
+
+合计 23 条，FAIL=2
