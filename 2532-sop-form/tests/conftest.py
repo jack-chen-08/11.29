@@ -2,10 +2,36 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = Path(__file__).resolve().parents[1]
+TEST_URL = os.environ.get("TEST_DATABASE_URL", "")
+if not TEST_URL:
+    raise RuntimeError(
+        "TEST_DATABASE_URL 未设置：测试必须在 PostgreSQL 16 上跑，"
+        "例 postgresql+psycopg://app:app@127.0.0.1:5432/app_test"
+    )
+os.environ["DATABASE_URL"] = TEST_URL
+sys.path.insert(0, str(ROOT))
+
+
+def _reset_and_migrate() -> None:
+    """downgrade base → upgrade head：被测表只由交付的迁移脚本建出，不走 create_all。"""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", TEST_URL.replace("%", "%%"))
+    command.downgrade(cfg, "base")
+    command.upgrade(cfg, "head")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _schema():
+    _reset_and_migrate()
 
 from sop.objects import ObjectStore, RefObject  # noqa: E402
 from sop.schema import FieldSpec, FieldType, FormSchema, ObjectRefType, OptionSource  # noqa: E402

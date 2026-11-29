@@ -1,7 +1,9 @@
 """FastAPI 应用入口。"""
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from .api import router
 from .db import init_db
@@ -34,6 +36,18 @@ def create_app() -> FastAPI:
     ])
     app.state.storage = FileStore()
     app.include_router(router)
+
+    @app.exception_handler(RequestValidationError)
+    def _on_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        """请求体结构错误也统一成 {field, code, message}，不让 FastAPI 原生 detail 漏出去。"""
+        errors = []
+        for err in exc.errors():
+            loc = [str(x) for x in err.get("loc", []) if x != "body"]
+            field = ".".join(loc) or "payload"
+            code = "required" if err.get("type") == "missing" else "invalid_type"
+            errors.append({"field": field, "code": code, "message": err.get("msg", "请求体格式错误")})
+        return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            content={"valid": False, "errors": errors})
 
     @app.get("/healthz")
     def healthz() -> dict:

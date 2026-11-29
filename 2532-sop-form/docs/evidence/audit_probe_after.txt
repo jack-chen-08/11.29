@@ -1,0 +1,43 @@
+$ python3 tools/acceptance_probe.py http://127.0.0.1:8055
+# 时间：2026-11-30T01:20:36+08:00
+
+用例                                 结果
+建表(org_a)                          PASS  
+AC1 text 合法                        PASS  
+AC1 textarea 合法                    PASS  
+AC1 number 合法(整数)                  PASS  
+AC1 date 合法                        PASS  
+AC1 datetime 合法                    PASS  
+AC1 select 合法                      PASS  
+AC1 multiselect 合法                 PASS  
+AC1 object_ref 合法                  PASS  
+AC1 boolean 合法                     PASS  
+AC1 text 非法(缺必填)                   PASS  
+AC1 text 非法(超长)                    PASS  
+AC1 textarea 非法(过短)                PASS  
+AC1 number 非法(字符串)                 PASS  
+AC1 number 非法(超界)                  PASS  
+AC1 date 非法(不存在)                   PASS  
+AC1 datetime 非法                    PASS  
+AC1 select 非法(字典外)                 PASS  
+AC1 multiselect 非法(重复)             PASS  
+AC1 boolean 非法(字符串)                PASS  
+AC1 附件 非法(不存在)                     PASS  
+AC1 引用 非法(不存在)                     PASS  
+AC1 引用 非法(不可见)                     PASS  
+AC2 字典外                            PASS  
+AC2 已停用                            PASS  
+AC3 字段错误三键                         PASS  
+AC3 请求体类型错误也走三键                    PASS  
+R1 NaN 校验被拒                        PASS  
+R1 NaN 提交被拒(非 500)                 PASS  
+R1 Infinity 被拒                     PASS  
+R2 date 带 min/max 被拒               PASS  
+R3 boolean 带 min 被拒                PASS  
+R4 org_b 可建同 code/version          PASS  
+R4 列表按 org 过滤                      PASS  
+R5 首次提交                            PASS  
+R5 二次提交 409                        PASS  
+
+合计 36 条，FAIL=0
+(exit=0)

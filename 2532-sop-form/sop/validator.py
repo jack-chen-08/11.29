@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -114,6 +115,9 @@ def _check_text(spec, raw):
 def _check_number(spec, raw):
     if isinstance(raw, bool) or not isinstance(raw, (int, float)):
         return [FieldError(spec.key, "invalid_type", "应为数值")]
+    if not math.isfinite(raw):
+        # NaN / Infinity 不是合法数值：放过会在落库时把提交打成 500
+        return [FieldError(spec.key, "invalid_format", "数值必须是有限数")]
     if spec.min is not None and raw < spec.min:
         return [FieldError(spec.key, "below_min", "不得小于 %s" % _fmt(spec.min))]
     if spec.max is not None and raw > spec.max:

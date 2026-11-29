@@ -7,9 +7,6 @@ import tempfile
 import pytest
 from fastapi.testclient import TestClient
 
-DB_PATH = os.path.join(tempfile.gettempdir(), "sop_test_%d.db" % os.getpid())
-os.environ["DATABASE_URL"] = "sqlite:///" + DB_PATH
-
 from sop.main import app  # noqa: E402
 from sop.storage import StoredFile  # noqa: E402
 

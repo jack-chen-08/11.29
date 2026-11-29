@@ -1,6 +1,8 @@
 """REST 接口：表单定义维护 + 提交校验。"""
 from __future__ import annotations
 
+import math
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -8,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_session
-from .deps import get_actor, get_objects, get_storage, get_taxonomy
+from .deps import get_actor, get_objects, get_org, get_storage, get_taxonomy
 from .models import SopForm, SopInstance, Submission
 from .schema import FormSchema
 from .validator import ValidationContext, errors_payload, validate_submission
@@ -32,6 +34,19 @@ class SubmitPayload(BaseModel):
     payload: dict = Field(default_factory=dict)
 
 
+def _json_safe(value):
+    """NaN / Infinity 不能进 JSONB：换成字符串标记，原始非法值已在 errors 里说明。"""
+    if isinstance(value, float) and not math.isfinite(value):
+        if value != value:
+            return "NaN"
+        return "Infinity" if value > 0 else "-Infinity"
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(v) for v in value]
+    return value
+
+
 def _load_form(db: Session, form_id: str) -> SopForm:
     row = db.get(SopForm, form_id)
     if row is None or row.deleted_at is not None:
@@ -45,6 +60,7 @@ def create_form(body: FormCreate, db: Session = Depends(get_session), actor: str
         select(SopForm).where(
             SopForm.form_code == body.form.form_code,
             SopForm.version == body.form.version,
+            SopForm.org_id == body.org_id,
             SopForm.deleted_at.is_(None),
         )
     ).scalar_one_or_none()
@@ -65,8 +81,10 @@ def create_form(body: FormCreate, db: Session = Depends(get_session), actor: str
 
 
 @router.get("/forms")
-def list_forms(form_code: str | None = Query(default=None), db: Session = Depends(get_session)) -> dict:
-    stmt = select(SopForm).where(SopForm.deleted_at.is_(None))
+def list_forms(form_code: str | None = Query(default=None),
+               org: str = Depends(get_org),
+               db: Session = Depends(get_session)) -> dict:
+    stmt = select(SopForm).where(SopForm.deleted_at.is_(None), SopForm.org_id == org)
     if form_code:
         stmt = stmt.where(SopForm.form_code == form_code)
     rows = db.execute(stmt.order_by(SopForm.form_code, SopForm.version)).scalars().all()
@@ -81,7 +99,10 @@ def get_form(form_id: str, db: Session = Depends(get_session)) -> dict:
 
 @router.post("/instances", status_code=status.HTTP_201_CREATED)
 def create_instance(body: InstanceCreate, db: Session = Depends(get_session), actor: str = Depends(get_actor)) -> dict:
-    _load_form(db, body.form_id)
+    form_row = _load_form(db, body.form_id)
+    if form_row.org_id != body.org_id:
+        # 跨租户不得建实例；返回 404 而不是 403，避免暴露他租户的表单存在性
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "表单定义不存在")
     row = SopInstance(form_id=body.form_id, org_id=body.org_id, site_id=body.site_id, created_by=actor)
     db.add(row)
     db.commit()
@@ -127,16 +148,18 @@ def submit(
     storage=Depends(get_storage),
 ):
     inst, ctx = _context(db, instance_id, actor, taxonomy, objects, storage)
+    if inst.status == "submitted":
+        raise HTTPException(status.HTTP_409_CONFLICT, "该实例已提交，不可重复提交")
     form_row = _load_form(db, inst.form_id)
     form = FormSchema.model_validate(form_row.schema_json)
     errors = validate_submission(form, body.payload, ctx)
     if errors:
-        db.add(Submission(instance_id=inst.id, form_id=form_row.id, payload=body.payload,
+        db.add(Submission(instance_id=inst.id, form_id=form_row.id, payload=_json_safe(body.payload),
                           valid=False, errors_json=[e.to_dict() for e in errors], created_by=actor))
         db.commit()
         return JSONResponse(status_code=422, content=errors_payload(errors))
 
-    sub = Submission(instance_id=inst.id, form_id=form_row.id, payload=body.payload,
+    sub = Submission(instance_id=inst.id, form_id=form_row.id, payload=_json_safe(body.payload),
                      valid=True, errors_json=[], created_by=actor)
     db.add(sub)
     inst.status = "submitted"

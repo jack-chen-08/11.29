@@ -97,7 +97,12 @@ class FieldSpec(BaseModel):
         else:
             if self.maxLength is not None:
                 raise ValueError("maxLength 只允许用于 text / textarea")
-        if self.min is not None and self.max is not None and self.min > self.max:
+        if t not in (FieldType.number, FieldType.text, FieldType.textarea) and (
+            self.min is not None or self.max is not None
+        ):
+            # 定义层就拒，避免设计器配了「日期范围 / 布尔界」却被校验器静默忽略
+            raise ValueError("min / max 只允许用于 number / text / textarea")
+        if t is FieldType.number and self.min is not None and self.max is not None and self.min > self.max:
             raise ValueError("min 不得大于 max")
         return self
 

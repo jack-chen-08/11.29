@@ -19,3 +19,8 @@ def get_storage(request: Request):
 def get_actor(request: Request) -> str:
     """S2-IAM 桩：真实环境取网关注入的执行人 id。"""
     return request.headers.get("X-Actor-Id", "u_demo")
+
+
+def get_org(request: Request) -> str:
+    """S2-IAM 桩：真实环境取网关注入的租户 id；列表与建实例按它隔离。"""
+    return request.headers.get("X-Org-Id", "org_demo")
