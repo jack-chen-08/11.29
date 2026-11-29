@@ -6,7 +6,7 @@
 | 工单 | 模块 | 子目录 | 技术栈 | 用例数 |
 |---|---|---|---|---|
 | #2532 S3-SOP-010 SOP 步骤输出表单定义与提交校验 | SOP 引擎与工作台 | [`2532-sop-form/`](2532-sop-form/) | FastAPI + SQLAlchemy 2 + Pydantic 2 | 40 |
-| #1981 S3-MATCH-002 供需条目编辑接口与状态机 | 供需、匹配与商机 | `1981-sd-items/` | FastAPI + SQLAlchemy 2 | 待推送 |
+| #1981 S3-MATCH-002 供需条目编辑接口与状态机 | 供需、匹配与商机 | [`1981-sd-items/`](1981-sd-items/) | FastAPI + SQLAlchemy 2 + Alembic | 56 |
 | #1968 S6-ACAD-027 学习记录写入会员档案 | 学院 v1 | `1968-academy-sync/` | FastAPI + SQLAlchemy 2 | 待推送 |
 
 ## 跑起来（以 2532 为例）
