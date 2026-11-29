@@ -8,6 +8,7 @@ import pytest
 
 DB_PATH = "/tmp/sd_test_%s.db" % uuid.uuid4().hex[:8]
 os.environ["DATABASE_URL"] = "sqlite:///" + DB_PATH
+os.environ["INTERNAL_EVENT_TOKEN"] = "test-internal-token"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -17,6 +18,7 @@ from sd.models import Base, SdItem  # noqa: E402
 
 EDITOR = {"X-Roles": "ops_specialist", "X-Actor-Id": "u_ops", "X-Company-Id": "c_001"}
 FRONT = {"X-Roles": "member_frontend", "X-Actor-Id": "u_front", "X-Company-Id": "c_001"}
+EVENT = {"X-Internal-Token": "test-internal-token", "X-Actor-Id": "svc_match"}
 
 PAYLOAD = {
     "kind": "demand",

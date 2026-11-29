@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from sd.state_machine import TRANSITIONS, ItemAction, ItemStatus
-from tests.conftest import EDITOR
+from tests.conftest import EDITOR, EVENT
 
 STATUSES = [s.value for s in ItemStatus]
 ACTIONS = ["submit", "withdraw", "publish", "mark_connecting", "mark_deal", "close", "reject", "expire"]
@@ -32,7 +32,8 @@ def test_transition_matrix(client, make_item, status, action):
     item = make_item(status)
     kwargs = {"json": {"reason": "需求已线下解决"}} if action == "close" else {}
     segment = action[len("mark_"):] if action.startswith("mark_") else action
-    res = client.post("/api/sd/items/%s/%s" % (item["id"], segment), headers=EDITOR, **kwargs)
+    headers = EVENT if action.startswith("mark_") else EDITOR
+    res = client.post("/api/sd/items/%s/%s" % (item["id"], segment), headers=headers, **kwargs)
     want = _expected(status, action)
     if want is None:
         assert res.status_code == 409, "%s -> %s 应 409，实得 %s %s" % (status, action, res.status_code, res.text)
@@ -45,6 +46,17 @@ def test_transition_matrix(client, make_item, status, action):
     else:
         assert res.status_code == 200, res.text
         assert res.json()["status"] == want
+
+
+def test_event_endpoints_need_internal_token(client, make_item):
+    published = make_item("published")
+    for path in ("connecting", "deal"):
+        res = client.post("/api/sd/items/%s/%s" % (published["id"], path), headers=EDITOR)
+        assert res.status_code == 403, path
+        assert res.json()["code"] == "forbidden"
+    # 令牌正确但状态不对 -> 409（说明令牌只放行鉴权，不绕过状态机）
+    res = client.post("/api/sd/items/%s/deal" % published["id"], headers=EVENT)
+    assert res.status_code == 409
 
 
 def test_terminal_states_have_no_actions(client, make_item):

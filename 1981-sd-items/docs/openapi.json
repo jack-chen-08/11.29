@@ -1266,7 +1266,7 @@
     },
     "/api/sd/items/{item_id}/connecting": {
       "post": {
-        "description": "事件驱动入口：生成商机时由 S3-MATCH 内部调用。",
+        "description": "事件驱动入口：生成商机时由 S3-MATCH 内部调用，凭 X-Internal-Token。",
         "operationId": "connecting_api_sd_items__item_id__connecting_post",
         "parameters": [
           {
@@ -1280,7 +1280,7 @@
           },
           {
             "in": "header",
-            "name": "X-Roles",
+            "name": "X-Internal-Token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1291,59 +1291,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Roles"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Actor-Id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Actor-Id"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Company-Id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Company-Id"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": false,
-            "schema": {
-              "default": "org_demo",
-              "title": "X-Org-Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Site-Id",
-            "required": false,
-            "schema": {
-              "default": "site_demo",
-              "title": "X-Site-Id",
-              "type": "string"
+              "title": "X-Internal-Token"
             }
           }
         ],
@@ -1375,7 +1323,7 @@
     },
     "/api/sd/items/{item_id}/deal": {
       "post": {
-        "description": "事件驱动入口：商机成交结项时调用。",
+        "description": "事件驱动入口：商机成交结项时调用，凭 X-Internal-Token。",
         "operationId": "deal_api_sd_items__item_id__deal_post",
         "parameters": [
           {
@@ -1389,7 +1337,7 @@
           },
           {
             "in": "header",
-            "name": "X-Roles",
+            "name": "X-Internal-Token",
             "required": false,
             "schema": {
               "anyOf": [
@@ -1400,59 +1348,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Roles"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Actor-Id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Actor-Id"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Company-Id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Company-Id"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": false,
-            "schema": {
-              "default": "org_demo",
-              "title": "X-Org-Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Site-Id",
-            "required": false,
-            "schema": {
-              "default": "site_demo",
-              "title": "X-Site-Id",
-              "type": "string"
+              "title": "X-Internal-Token"
             }
           }
         ],

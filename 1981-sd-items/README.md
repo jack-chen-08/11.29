@@ -30,8 +30,8 @@ make openapi     # 重新导出 docs/openapi.json（10 个 path）
 | POST | `/api/sd/items/{id}/reject` | 审核驳回 `pending_review → draft` | 编辑角色 |
 | POST | `/api/sd/items/{id}/expire` | 到期自动关闭 `published → closed`（关闭原因固定为「有效期已过」） | 编辑角色 / 定时任务 |
 | POST | `/api/sd/items/{id}/close` | 关闭，`reason` 必填（空白 → 422） | 编辑角色 |
-| POST | `/api/sd/items/{id}/connecting` | 事件入口：生成商机时 `published → connecting` | 编辑角色 / 内部事件 |
-| POST | `/api/sd/items/{id}/deal` | 事件入口：商机成交 `connecting → deal` | 编辑角色 / 内部事件 |
+| POST | `/api/sd/items/{id}/connecting` | 事件入口：生成商机时 `published → connecting`，凭 `X-Internal-Token` | 内部事件 |
+| POST | `/api/sd/items/{id}/deal` | 事件入口：商机成交 `connecting → deal`，凭 `X-Internal-Token` | 内部事件 |
 | DELETE | `/api/sd/items/{id}` | 软删除，仅 `draft` / `pending_review` | 编辑角色 |
 
 ## 状态机（`sd/state_machine.py`）
@@ -90,6 +90,8 @@ draft --submit--> pending_review --withdraw/reject--> draft
 
 - 业务表 `sd_item` 带 `id / org_id / site_id / created_at / created_by / updated_at / deleted_at`，软删除。
 - 金额 `budget_cents` 以「分」存整数。
-- 配置只从环境变量读（`DATABASE_URL`），仓内无硬编码凭据、无真实企业或个人数据。
+- 配置只从环境变量读（`DATABASE_URL`、`INTERNAL_EVENT_TOKEN`），仓内无硬编码凭据、无真实企业或个人数据。
+- `connecting` / `deal` 只认 `X-Internal-Token`，普通编辑角色拿到这两个地址也推不动状态（403），
+  避免有人用 curl 把条目直接改成「已成交」。令牌未配置时这两个入口整体关闭（同样 403）。
 - 迁移见 `migrations/versions/0001_sd_item.py`（Alembic）。
 - OpenAPI 片段见 `docs/openapi.json`（10 个 path / 6 个 schema，`make openapi` 生成）。

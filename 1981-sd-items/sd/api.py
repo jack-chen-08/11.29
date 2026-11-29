@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 from datetime import date
 
 from fastapi import APIRouter, Depends, Header, Query, Response, status
@@ -23,6 +24,14 @@ from .service import create_from_member, create_item, get_item, patch_item, tran
 from .state_machine import ItemAction, allowed_actions
 
 router = APIRouter(prefix="/api/sd", tags=["sd-items"])
+
+#: 事件入口令牌：商机服务与定时任务持有，普通编辑角色不能推进 connecting / deal
+INTERNAL_EVENT_TOKEN = os.environ.get("INTERNAL_EVENT_TOKEN", "")
+
+
+def require_internal(x_internal_token: str | None = Header(default=None, alias="X-Internal-Token")) -> None:
+    if not INTERNAL_EVENT_TOKEN or x_internal_token != INTERNAL_EVENT_TOKEN:
+        raise Forbidden("事件入口需内部令牌（X-Internal-Token）")
 
 
 def ctx(
@@ -194,15 +203,23 @@ def close(
 
 
 @router.post("/items/{item_id}/connecting")
-def connecting(item_id: str, c: dict = Depends(ctx), db: Session = Depends(get_session)):
-    """事件驱动入口：生成商机时由 S3-MATCH 内部调用。"""
-    return _act(item_id, ItemAction.mark_connecting, c, db)
+def connecting(
+    item_id: str,
+    _: None = Depends(require_internal),
+    db: Session = Depends(get_session),
+):
+    """事件驱动入口：生成商机时由 S3-MATCH 内部调用，凭 X-Internal-Token。"""
+    return out(transition(db, item_id, ItemAction.mark_connecting, actor="system:match"))
 
 
 @router.post("/items/{item_id}/deal")
-def deal(item_id: str, c: dict = Depends(ctx), db: Session = Depends(get_session)):
-    """事件驱动入口：商机成交结项时调用。"""
-    return _act(item_id, ItemAction.mark_deal, c, db)
+def deal(
+    item_id: str,
+    _: None = Depends(require_internal),
+    db: Session = Depends(get_session),
+):
+    """事件驱动入口：商机成交结项时调用，凭 X-Internal-Token。"""
+    return out(transition(db, item_id, ItemAction.mark_deal, actor="system:match"))
 
 
 @router.delete("/items/{item_id}", status_code=204)
