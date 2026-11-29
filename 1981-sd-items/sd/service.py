@@ -80,7 +80,7 @@ def patch_item(db: Session, item_id: str, patch: ItemPatch, actor: str) -> SdIte
 def transition(db: Session, item_id: str, action: ItemAction, actor: str, reason: str | None = None) -> SdItem:
     row = get_item(db, item_id)
     target = next_status(row.status, action.value)
-    if action is ItemAction.close:
+    if action in (ItemAction.close, ItemAction.expire):
         if not reason or not reason.strip():
             from .errors import InvalidTransition
 

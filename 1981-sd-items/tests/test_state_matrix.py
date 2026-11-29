@@ -7,7 +7,7 @@ from sd.state_machine import TRANSITIONS, ItemAction, ItemStatus
 from tests.conftest import EDITOR
 
 STATUSES = [s.value for s in ItemStatus]
-ACTIONS = ["submit", "withdraw", "publish", "mark_connecting", "mark_deal", "close"]
+ACTIONS = ["submit", "withdraw", "publish", "mark_connecting", "mark_deal", "close", "reject", "expire"]
 ACTION_ENUM = {
     "submit": ItemAction.submit,
     "withdraw": ItemAction.withdraw,
@@ -15,6 +15,8 @@ ACTION_ENUM = {
     "mark_connecting": ItemAction.mark_connecting,
     "mark_deal": ItemAction.mark_deal,
     "close": ItemAction.close,
+    "reject": ItemAction.reject,
+    "expire": ItemAction.expire,
 }
 
 
@@ -59,6 +61,21 @@ def test_unknown_status_rejected_by_machine():
         next_status("nope", "submit")
     with pytest.raises(InvalidTransition):
         next_status("draft", "teleport")
+
+
+def test_reject_and_expire_have_http_endpoints(client, make_item):
+    pending = make_item("pending_review")
+    res = client.post("/api/sd/items/%s/reject" % pending["id"], headers=EDITOR)
+    assert (res.status_code, res.json()["status"]) == (200, "draft")
+
+    published = make_item("published")
+    res = client.post("/api/sd/items/%s/expire" % published["id"], headers=EDITOR)
+    assert (res.status_code, res.json()["status"]) == (200, "closed")
+    assert res.json()["closed_reason"] == "有效期已过，系统自动关闭"
+
+    draft = make_item("draft")
+    assert client.post("/api/sd/items/%s/reject" % draft["id"], headers=EDITOR).status_code == 409
+    assert client.post("/api/sd/items/%s/expire" % draft["id"], headers=EDITOR).status_code == 409
 
 
 @pytest.mark.parametrize("action", ["reject", "expire"])

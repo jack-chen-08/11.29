@@ -171,6 +171,18 @@ def publish(item_id: str, c: dict = Depends(ctx), db: Session = Depends(get_sess
     return _act(item_id, ItemAction.publish, c, db)
 
 
+@router.post("/items/{item_id}/reject")
+def reject(item_id: str, c: dict = Depends(ctx), db: Session = Depends(get_session)):
+    """审核驳回：pending_review -> draft，退回发起人补材料。"""
+    return _act(item_id, ItemAction.reject, c, db)
+
+
+@router.post("/items/{item_id}/expire")
+def expire(item_id: str, c: dict = Depends(ctx), db: Session = Depends(get_session)):
+    """到期自动关闭：published -> closed，由定时任务调用（closed_reason 记 expired）。"""
+    return _act(item_id, ItemAction.expire, c, db, reason="有效期已过，系统自动关闭")
+
+
 @router.post("/items/{item_id}/close")
 def close(
     item_id: str,

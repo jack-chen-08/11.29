@@ -7,7 +7,7 @@
 
 ```bash
 pip install -r requirements.txt
-make test        # 56 passed
+make test        # 58 passed
 make dev         # http://127.0.0.1:8022/docs
 make openapi     # 重新导出 docs/openapi.json（10 个 path）
 ```
@@ -27,6 +27,8 @@ make openapi     # 重新导出 docs/openapi.json（10 个 path）
 | POST | `/api/sd/items/{id}/submit` | 提交审核 `draft → pending_review` | 编辑角色 |
 | POST | `/api/sd/items/{id}/withdraw` | 撤回 `pending_review → draft` | 编辑角色 |
 | POST | `/api/sd/items/{id}/publish` | 审核通过 `pending_review → published` | 编辑角色 |
+| POST | `/api/sd/items/{id}/reject` | 审核驳回 `pending_review → draft` | 编辑角色 |
+| POST | `/api/sd/items/{id}/expire` | 到期自动关闭 `published → closed`（关闭原因固定为「有效期已过」） | 编辑角色 / 定时任务 |
 | POST | `/api/sd/items/{id}/close` | 关闭，`reason` 必填（空白 → 422） | 编辑角色 |
 | POST | `/api/sd/items/{id}/connecting` | 事件入口：生成商机时 `published → connecting` | 编辑角色 / 内部事件 |
 | POST | `/api/sd/items/{id}/deal` | 事件入口：商机成交 `connecting → deal` | 编辑角色 / 内部事件 |
