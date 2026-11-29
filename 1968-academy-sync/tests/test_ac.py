@@ -5,7 +5,7 @@ from datetime import timedelta, timezone
 
 from academy import runtime
 from academy.db import SessionLocal
-from academy.models import SyncedTagLink
+from academy.models import LearningRecord, SyncedTagLink
 from academy.sync import LearningProfileSync
 from academy.schemas import noop  # noqa: F401  (占位导入，见 schemas.py)
 from tests.conftest import CHECKIN
@@ -126,6 +126,20 @@ def test_complete_is_idempotent(client, seed):
     assert second.json()["status"] == "already_synced"
     assert second.json()["interaction_id"] == first["interaction_id"]
     assert len(runtime.crm.interactions) == 1
+
+
+def test_resume_after_local_commit_failure(client, seed, db):
+    """CRM 已写、本地 profile_synced_at 未落（模拟提交失败）→ 重放不重复写互动记录。"""
+    ids = seed()
+    client.post("/api/academy/records/%s/complete" % ids["record"])
+    rec = db.get(LearningRecord, ids["record"])
+    rec.profile_synced_at = None          # 模拟本地提交丢失
+    db.commit()
+    before = len(runtime.crm.interactions)
+    res = client.post("/api/academy/records/%s/complete" % ids["record"])
+    assert res.status_code == 200
+    assert len(runtime.crm.interactions) == before, "不能写出第二条互动记录"
+    assert res.json()["interaction_id"].startswith("itc_")
 
 
 def test_profile_synced_at_backfilled(client, seed):

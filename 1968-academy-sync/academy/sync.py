@@ -98,13 +98,18 @@ class LearningProfileSync:
             raise SyncError("缺少签到时间，无法确定互动发生时间")
 
         summary = "参加学院课程：%s（%s）" % (course.name, session.period)
-        itc = self.crm.create_interaction(
+        # 断点续传：CRM 已写成功但本地提交失败时，重放沿用原互动记录，避免档案里出现两条
+        itc = None
+        if rec.crm_interaction_id and rec.crm_interaction_id in self.crm.interactions:
+            itc = self.crm.interactions[rec.crm_interaction_id]
+        if itc is None:
+            itc = self.crm.create_interaction(
             company_id=rec.member_company_id,
             contact_id=rec.contact_id,
             occurred_at=occurred_at,
             summary=summary,
-            related_object={"type": "academy_session", "id": session.id, "course_no": course.course_no},
-        )
+                related_object={"type": "academy_session", "id": session.id, "course_no": course.course_no},
+            )
         rec.crm_interaction_id = itc.id
         rec.status = "completed"
         rec.completed_at = rec.completed_at or datetime.now(timezone.utc)
