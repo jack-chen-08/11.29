@@ -1,0 +1,154 @@
+:root {
+  --brand: #0052d9;
+  --brand-light: #ecf2fe;
+  --success: #2ba471;
+  --warning: #e37318;
+  --danger: #d54941;
+  --text-1: #1f2733;
+  --text-2: #5e6d82;
+  --bg: #f3f5f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.sop-page {
+  padding: 20px 24px 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sop-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sop-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sop-subtitle {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-left: 3px solid var(--brand);
+}
+
+.stat-card.warn {
+  border-left-color: var(--warning);
+}
+
+.stat-card.danger {
+  border-left-color: var(--danger);
+}
+
+.stat-label {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 6px;
+  line-height: 1.1;
+}
+
+.filters {
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.table-wrap {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 16px 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.toolbar .sel-hint {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.todo-list {
+  padding: 8px 0 8px 24px;
+}
+
+.todo-item {
+  display: flex;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.todo-item .overdue {
+  color: var(--danger);
+}
+
+.reason-label {
+  font-size: 13px;
+  color: var(--text-1);
+  margin-bottom: 6px;
+}
+
+.reason-label .req {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.dialog-hint {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+
+.dialog-count {
+  font-weight: 700;
+  color: var(--brand);
+}
